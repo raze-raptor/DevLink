@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/DevLink.App/DevLink.App.csproj" />
     <Project Path="src/DevLink.DevicePortal/DevLink.DevicePortal.csproj" />
+    <Project Path="src/DevLink.Mcp/DevLink.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DevLink.DevicePortal.Tests/DevLink.DevicePortal.Tests.csproj" />
