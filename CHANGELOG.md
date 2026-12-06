@@ -11,7 +11,7 @@ First public preview.
 ### Added
 - `DevLink.DevicePortal` library: OS info, app list, launch/stop, install/uninstall, restart/shutdown, screenshots, raw requests, CSRF handling, certificate pinning.
 - Remote controller input over the Xbox `/ext/remoteinput` WebSocket.
-- WPF desktop app: connection dialog with certificate trust, live console view, keyboard and XInput controller forwarding, app library with search, install from file, full-screen mode, dark theme.
+- WPF desktop app: connection dialog with certificate trust, live console view, keyboard and XInput controller forwarding, collapsible app library with search, install from file, full-screen mode, dark theme.
 - MCP server (`DevLink.Mcp.exe`) giving AI agents screenshots, controller input, app management, power control and raw Device Portal access.
 - DPAPI-encrypted credential storage and a local, redacted log.
 - Windows installer (Inno Setup), portable ZIP and SHA-256 checksums.
