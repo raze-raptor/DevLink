@@ -115,8 +115,33 @@
                         <TextBlock x:Name="ConsoleNode" Text="No console" FontWeight="SemiBold"/>
                     </StackPanel>
                 </Border>
-                <TextBlock DockPanel.Dock="Top" x:Name="AppsHeader" Text="Installed apps" Style="{StaticResource SectionHeader}"/>
-                <ListBox x:Name="AppsList" MouseDoubleClick="AppsList_DoubleClick" SelectionChanged="AppsList_SelectionChanged">
+                <ToggleButton DockPanel.Dock="Top" x:Name="AppsToggle" Tag="Installed apps" Checked="AppsToggle_Changed" Unchecked="AppsToggle_Changed"
+                              ToolTip="Show or hide installed apps" Cursor="Hand" Focusable="True">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="b" Background="Transparent" Padding="8,5">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="chev" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="9"
+                                               Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="2,1,8,0"/>
+                                    <TextBlock x:Name="AppsHeader" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                               Foreground="{StaticResource Muted}" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="chev" Property="Text" Value="&#xE70D;"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="b" Property="Background" Value="{StaticResource PanelHi}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="b" Property="Background" Value="{StaticResource PanelHi}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+                <ListBox x:Name="AppsList" Visibility="Collapsed" MouseDoubleClick="AppsList_DoubleClick" SelectionChanged="AppsList_SelectionChanged">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" ToolTip="{Binding PackageFullName}">

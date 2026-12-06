@@ -290,7 +290,7 @@ public partial class MainWindow : Window
             _apps = [.. (await _client.GetInstalledPackagesAsync()).OrderBy(a => a.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
             ApplyFilter();
         }
-        catch (Exception ex) { Log.Write("list apps failed: " + ex.Message); AppsHeader.Text = "Installed apps (failed to load)"; }
+        catch (Exception ex) { Log.Write("list apps failed: " + ex.Message); AppsToggle.Tag = "Installed apps (failed to load)"; }
     }
 
     async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAppsAsync();
@@ -303,8 +303,12 @@ public partial class MainWindow : Window
             a.DisplayName.Contains(q, StringComparison.CurrentCultureIgnoreCase) ||
             a.PackageFamilyName.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
         AppsList.ItemsSource = items;
-        AppsHeader.Text = _client == null ? "Installed apps" : $"Installed apps ({items.Count})";
+        AppsToggle.Tag = _client == null ? "Installed apps" : $"Installed apps ({items.Count})";
+        if (q.Length > 0) AppsToggle.IsChecked = true; // searching opens the list
     }
+
+    void AppsToggle_Changed(object sender, RoutedEventArgs e) =>
+        AppsList.Visibility = AppsToggle.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
 
     void Search_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
     void AppsList_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateEnabled();
