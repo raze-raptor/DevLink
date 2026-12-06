@@ -1,0 +1,25 @@
+﻿name: Feature request
+description: Suggest an idea or a new Device Portal capability
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Include the Device Portal endpoint if you know it.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Desktop app, Device Portal library, MCP server / agents, Installer / packaging, Documentation]
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to work on this myself

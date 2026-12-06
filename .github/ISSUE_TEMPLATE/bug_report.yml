@@ -1,0 +1,48 @@
+﻿name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please don't include IP addresses, usernames, passwords or certificate fingerprints.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected to happen.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Connect to console\n2. Open Console tab\n3. ..."
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: DevLink version
+      description: See Help > About.
+      placeholder: 0.1.0
+    validations: { required: true }
+  - type: dropdown
+    id: console
+    attributes:
+      label: Console
+      options: [Xbox Series S, Xbox Series X, Xbox One, Xbox One S, Xbox One X, Not console-related]
+    validations: { required: true }
+  - type: input
+    id: build
+    attributes:
+      label: Console OS build
+      description: Dev Home > OS version, if known.
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Relevant lines from %LOCALAPPDATA%\DevLink\devlink.log (already redacted).
+      render: text

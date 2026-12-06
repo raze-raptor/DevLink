@@ -1,0 +1,45 @@
+﻿name: Hardware compatibility report
+description: Tell us which features work on your console
+labels: [hardware compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks! Reports from untested consoles (Xbox One family, Series X) help the most. Don't include IP addresses or credentials.
+  - type: dropdown
+    id: console
+    attributes:
+      label: Console
+      options: [Xbox Series S, Xbox Series X, Xbox One, Xbox One S, Xbox One X]
+    validations: { required: true }
+  - type: input
+    id: build
+    attributes:
+      label: Console OS build
+      placeholder: "26100.xxxx"
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: DevLink version
+    validations: { required: true }
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked?
+      options:
+        - label: Connect
+        - label: App list
+        - label: Launch app
+        - label: Stop app
+        - label: Live console view
+        - label: Keyboard input
+        - label: Controller forwarding
+        - label: Install package
+        - label: Uninstall app
+        - label: Restart console
+        - label: MCP server
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything that failed, frame rate seen, connection type (Wi-Fi/Ethernet), log excerpts.
