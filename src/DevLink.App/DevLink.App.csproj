@@ -16,18 +16,15 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyTitle>DevLink</AssemblyTitle>
     <Description>Remote management and control client for Xbox Developer Mode</Description>
-    <!-- Startup/footprint: precompiled code, no unused globalization data. -->
-    <InvariantGlobalization>true</InvariantGlobalization>
     <TieredPGO>true</TieredPGO>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
+    <!-- Folder publish (not single-file): DevLink.exe and DevLink.Mcp.exe share one runtime copy. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <PublishReadyToRun>true</PublishReadyToRun>
-    <PublishSingleFile>true</PublishSingleFile>
-    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
     <DebugType>none</DebugType>
   </PropertyGroup>
 

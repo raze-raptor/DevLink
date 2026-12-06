@@ -421,6 +421,22 @@ public partial class MainWindow : Window
         "A connected Xbox controller is forwarded while the console view is active (Console > Forward Gamepad).",
         "Keyboard Controls");
 
+    void Mcp_Click(object sender, RoutedEventArgs e)
+    {
+        var exe = Path.Combine(AppContext.BaseDirectory, "DevLink.Mcp.exe");
+        var json = "{\n  \"mcpServers\": {\n    \"devlink\": {\n      \"command\": " +
+                   System.Text.Json.JsonSerializer.Serialize(exe) + "\n    }\n  }\n}";
+        var found = File.Exists(exe) ? "" : "\n\nNote: DevLink.Mcp.exe was not found next to DevLink.exe in this build.";
+        if (MessageBox.Show(this,
+                "AI agents (Claude Code, Claude Desktop, Cursor, VS Code and other MCP clients) can control this console through DevLink's MCP server. " +
+                "It uses the console connection saved in this app and can do everything you can: view the screen, press buttons, launch, install and uninstall apps, and restart or shut down the console.\n\n" +
+                "Add this to your MCP client configuration:\n\n" + json +
+                "\n\nFor Claude Code you can instead run:\nclaude mcp add devlink -- \"" + exe + "\"" + found +
+                "\n\nCopy the configuration to the clipboard?",
+                "Connect an AI Agent", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+            Clipboard.SetText(json);
+    }
+
     void Docs_Click(object sender, RoutedEventArgs e) => Open(RepoUrl + "#readme");
     void Issues_Click(object sender, RoutedEventArgs e) => Open(RepoUrl + "/issues");
     void About_Click(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();

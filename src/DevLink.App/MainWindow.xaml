@@ -58,6 +58,7 @@
                     </MenuItem>
                     <MenuItem Header="_Help">
                         <MenuItem Header="_Keyboard Controls" Click="KeyHelp_Click"/>
+                        <MenuItem Header="Connect an AI _Agent (MCP)..." Click="Mcp_Click"/>
                         <MenuItem Header="_Documentation" Click="Docs_Click"/>
                         <MenuItem Header="_Report an Issue" Click="Issues_Click"/>
                         <Separator/>
