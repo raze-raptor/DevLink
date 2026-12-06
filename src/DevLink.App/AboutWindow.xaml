@@ -1,0 +1,26 @@
+﻿<Window x:Class="DevLink.App.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About DevLink" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True">
+    <StackPanel Margin="24,20">
+        <StackPanel Orientation="Horizontal">
+            <Image Source="pack://application:,,,/Assets/devlink.ico" Width="48" Height="48" Margin="0,0,14,0"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="DevLink" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock x:Name="VersionText" Style="{StaticResource MutedText}"/>
+            </StackPanel>
+        </StackPanel>
+        <TextBlock TextWrapping="Wrap" Margin="0,16,0,0"
+                   Text="A lightweight remote management and control client for Xbox Developer Mode."/>
+        <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" Style="{StaticResource MutedText}"
+                   Text="Unofficial, independent project. Not affiliated with, endorsed by or supported by Microsoft or Xbox."/>
+        <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" Style="{StaticResource MutedText}"
+                   Text="Developed primarily with AI tools (Claude Code, ChatGPT) under the direction of the repository owner. Review and contributions are welcome."/>
+        <TextBlock Margin="0,14,0,0" Style="{StaticResource MutedText}" Text="MIT License. Third-party notices are in THIRD-PARTY-NOTICES.txt."/>
+        <DockPanel Margin="0,18,0,0">
+            <Button Content="Close" IsCancel="True" IsDefault="True" DockPanel.Dock="Right" MinWidth="80"/>
+            <Button Content="GitHub" Click="Repo_Click" HorizontalAlignment="Left" MinWidth="80"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

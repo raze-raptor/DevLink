@@ -1,0 +1,39 @@
+﻿<Window x:Class="DevLink.App.ConnectDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Connect to Console" Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True"
+        FocusManager.FocusedElement="{Binding ElementName=AddressBox}">
+    <StackPanel Margin="20,16,20,16">
+        <TextBlock Text="Connect to an Xbox in Developer Mode" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,14"
+                   Text="Use the address shown in Dev Home and the Device Portal credentials you set there."/>
+
+        <TextBlock Text="Console address" Margin="0,0,0,4"/>
+        <TextBox x:Name="AddressBox" ToolTip="IP or host name. Port 11443 is used if none is given."/>
+        <TextBlock Text="Username" Margin="0,10,0,4"/>
+        <TextBox x:Name="UserBox"/>
+        <TextBlock Text="Password" Margin="0,10,0,4"/>
+        <PasswordBox x:Name="PassBox"/>
+        <TextBlock Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"
+                   Text="Saved on this PC only, encrypted with your Windows account (DPAPI)."/>
+
+        <Border x:Name="CertPanel" Visibility="Collapsed" Margin="0,14,0,0" Padding="12,10"
+                Background="#2A2620" BorderBrush="#6B5A2E" BorderThickness="1" CornerRadius="3">
+            <StackPanel>
+                <TextBlock Text="Verify the console certificate" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,6"
+                           Text="The console uses a self-signed certificate. Trust it only if this is your console. DevLink will refuse a different certificate later."/>
+                <TextBox x:Name="ThumbBox" IsReadOnly="True" FontFamily="Consolas" BorderThickness="0" Background="Transparent" Padding="0"/>
+                <CheckBox x:Name="TrustBox" Content="I trust this certificate for this console" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="ErrorText" Foreground="{StaticResource Bad}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button x:Name="ConnectButton" Content="Connect" Style="{StaticResource Primary}" IsDefault="True" Click="Connect_Click" MinWidth="90"/>
+            <Button Content="Cancel" IsCancel="True" Margin="8,0,0,0" MinWidth="80"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

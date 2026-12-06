@@ -1,0 +1,11 @@
+﻿<Project>
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Product>DevLink</Product>
+    <Company>DevLink contributors</Company>
+    <Copyright>Copyright (c) 2026 DevLink contributors. MIT License.</Copyright>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/src/</PathMap>
+  </PropertyGroup>
+</Project>

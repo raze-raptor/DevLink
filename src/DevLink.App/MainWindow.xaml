@@ -1,0 +1,209 @@
+﻿<Window x:Class="DevLink.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DevLink" Icon="pack://application:,,,/Assets/devlink.ico"
+        Width="1280" Height="800" MinWidth="760" MinHeight="480"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.InputBindings>
+        <KeyBinding Key="L" Modifiers="Ctrl" Command="{x:Static ApplicationCommands.Open}"/>
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static ApplicationCommands.Open}" Executed="Connect_Click"/>
+    </Window.CommandBindings>
+
+    <DockPanel>
+        <!-- Menu + toolbar -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal">
+                <Menu VerticalAlignment="Center" ItemContainerStyle="{StaticResource TopMenuItem}">
+                    <MenuItem Header="_File">
+                        <MenuItem Header="_Connect to Console..." InputGestureText="Ctrl+L" Click="Connect_Click"/>
+                        <MenuItem Header="_Disconnect" Click="Disconnect_Click" x:Name="MenuDisconnect"/>
+                        <Separator/>
+                        <MenuItem Header="_Install App Package..." Click="Install_Click" x:Name="MenuInstall"/>
+                        <Separator/>
+                        <MenuItem Header="E_xit" Click="Exit_Click"/>
+                    </MenuItem>
+                    <MenuItem Header="_View">
+                        <MenuItem Header="_Home" Click="ShowHome_Click"/>
+                        <MenuItem Header="_Console" Click="ShowConsole_Click"/>
+                        <Separator/>
+                        <MenuItem Header="_Full Screen" InputGestureText="F11" Click="FullScreen_Click"/>
+                        <MenuItem Header="Show _Library" IsCheckable="True" IsChecked="True" x:Name="MenuLibrary" Click="ToggleLibrary_Click"/>
+                        <Separator/>
+                        <MenuItem Header="Frame _Rate">
+                            <MenuItem Header="15 fps (low console load)" Tag="15" Click="Fps_Click"/>
+                            <MenuItem Header="30 fps" Tag="30" Click="Fps_Click"/>
+                            <MenuItem Header="60 fps (default)" Tag="60" Click="Fps_Click"/>
+                            <MenuItem Header="Unlimited" Tag="0" Click="Fps_Click"/>
+                        </MenuItem>
+                    </MenuItem>
+                    <MenuItem Header="_Console" x:Name="MenuConsole">
+                        <MenuItem Header="_Send Button">
+                            <MenuItem Header="A" Tag="A" Click="SendButton_Click"/>
+                            <MenuItem Header="B" Tag="B" Click="SendButton_Click"/>
+                            <MenuItem Header="X" Tag="X" Click="SendButton_Click"/>
+                            <MenuItem Header="Y" Tag="Y" Click="SendButton_Click"/>
+                            <Separator/>
+                            <MenuItem Header="Menu" Tag="Menu" Click="SendButton_Click"/>
+                            <MenuItem Header="View" Tag="View" Click="SendButton_Click"/>
+                        </MenuItem>
+                        <MenuItem Header="Forward _Gamepad" IsCheckable="True" IsChecked="True" x:Name="MenuGamepad" Click="Gamepad_Click"/>
+                        <MenuItem Header="Save _Screenshot..." Click="SaveShot_Click"/>
+                        <Separator/>
+                        <MenuItem Header="Open Device _Portal in Browser" Click="OpenPortal_Click"/>
+                        <Separator/>
+                        <MenuItem Header="_Restart Console..." Click="Restart_Click"/>
+                        <MenuItem Header="Shut _Down Console..." Click="Shutdown_Click"/>
+                    </MenuItem>
+                    <MenuItem Header="_Help">
+                        <MenuItem Header="_Keyboard Controls" Click="KeyHelp_Click"/>
+                        <MenuItem Header="_Documentation" Click="Docs_Click"/>
+                        <MenuItem Header="_Report an Issue" Click="Issues_Click"/>
+                        <Separator/>
+                        <MenuItem Header="_About DevLink" Click="About_Click"/>
+                    </MenuItem>
+                </Menu>
+                <Rectangle Width="1" Margin="8,6" Fill="{StaticResource Line}"/>
+                <Button Style="{StaticResource Tool}" Content="&#xE703;" ToolTip="Connect to console (Ctrl+L)" Click="Connect_Click"/>
+                <Rectangle Width="1" Margin="6,6" Fill="{StaticResource Line}"/>
+                <Button Style="{StaticResource Tool}" Content="&#xE768;" ToolTip="Launch selected app" Click="Launch_Click" x:Name="TbLaunch"/>
+                <Button Style="{StaticResource Tool}" Content="&#xE71A;" ToolTip="Stop selected app" Click="Terminate_Click" x:Name="TbStop"/>
+                <Button Style="{StaticResource Tool}" Content="&#xE896;" ToolTip="Install app package" Click="Install_Click" x:Name="TbInstall"/>
+                <Rectangle Width="1" Margin="6,6" Fill="{StaticResource Line}"/>
+                <Button Style="{StaticResource Tool}" Content="&#xE7F4;" ToolTip="Console view" Click="ShowConsole_Click"/>
+                <Button Style="{StaticResource Tool}" Content="&#xE722;" ToolTip="Save screenshot" Click="SaveShot_Click" x:Name="TbShot"/>
+                <Button Style="{StaticResource Tool}" Content="&#xE740;" ToolTip="Full screen (F11)" Click="FullScreen_Click"/>
+                <Rectangle Width="1" Margin="6,6" Fill="{StaticResource Line}"/>
+                <Button Style="{StaticResource Tool}" Content="&#xE72C;" ToolTip="Refresh apps" Click="Refresh_Click" x:Name="TbRefresh"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Background="#141619" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="8,3">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <TextBlock x:Name="StatInput" Style="{StaticResource MutedText}" Margin="12,0"/>
+                    <TextBlock x:Name="StatFps" Style="{StaticResource MutedText}" Margin="12,0,0,0"/>
+                </StackPanel>
+                <Ellipse x:Name="StatDot" Width="8" Height="8" Fill="{StaticResource Muted}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="StatText" Style="{StaticResource MutedText}" Text="Not connected" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LibraryColumn" Width="240" MinWidth="160"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Library -->
+            <DockPanel x:Name="LibraryPane" Background="{StaticResource Panel}">
+                <TextBlock DockPanel.Dock="Top" Text="Library" Style="{StaticResource SectionHeader}"/>
+                <Grid DockPanel.Dock="Top" Margin="6,0,6,6">
+                    <TextBox x:Name="SearchBox" TextChanged="Search_TextChanged" Padding="24,4,5,4"/>
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource MutedText}" Margin="8,0,0,0"
+                               VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="SearchHint" Text="Search apps" Style="{StaticResource MutedText}" Margin="25,0,0,0"
+                               VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
+                <Border DockPanel.Dock="Top" Padding="8,5" Margin="0,0,0,2">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" Margin="0,1,8,0"/>
+                        <TextBlock x:Name="ConsoleNode" Text="No console" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock DockPanel.Dock="Top" x:Name="AppsHeader" Text="Installed apps" Style="{StaticResource SectionHeader}"/>
+                <ListBox x:Name="AppsList" MouseDoubleClick="AppsList_DoubleClick" SelectionChanged="AppsList_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" ToolTip="{Binding PackageFullName}">
+                                <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" Margin="10,2,8,0" Foreground="{StaticResource Muted}"/>
+                                <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                    <ListBox.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="_Launch" Click="Launch_Click"/>
+                            <MenuItem Header="_Stop" Click="Terminate_Click"/>
+                            <Separator/>
+                            <MenuItem Header="Copy Package _Name" Click="CopyName_Click"/>
+                            <Separator/>
+                            <MenuItem Header="_Uninstall..." Click="Uninstall_Click"/>
+                        </ContextMenu>
+                    </ListBox.ContextMenu>
+                </ListBox>
+            </DockPanel>
+            <GridSplitter x:Name="LibrarySplitter" Grid.Column="1" Width="3" Background="{StaticResource Line}" HorizontalAlignment="Stretch"/>
+
+            <!-- Documents -->
+            <TabControl x:Name="Tabs" Grid.Column="2" SelectionChanged="Tabs_SelectionChanged">
+                <TabItem x:Name="HomeTab">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" Margin="0,1,6,0"/>
+                            <TextBlock Text="Home" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid>
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,70,0,0">
+                            <Rectangle Height="1" Fill="{StaticResource Line}" Margin="0,0,0,22"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Image Source="pack://application:,,,/Assets/devlink.ico" Width="40" Height="40" Margin="0,0,14,0"/>
+                                <TextBlock Text="DevLink" FontSize="30" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="Remote management for Xbox Developer Mode" Style="{StaticResource MutedText}"
+                                       HorizontalAlignment="Center" Margin="0,6,0,22"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button Style="{StaticResource Card}" Click="Connect_Click">
+                                    <StackPanel>
+                                        <TextBlock Text="&#xE703;" FontFamily="Segoe MDL2 Assets" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                                        <TextBlock Text="Connect to a&#x0a;Console" TextAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Card}" Click="ShowConsole_Click" x:Name="CardConsole">
+                                    <StackPanel>
+                                        <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                                        <TextBlock Text="Open Console&#x0a;View" TextAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Card}" Click="Install_Click" x:Name="CardInstall">
+                                    <StackPanel>
+                                        <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                                        <TextBlock Text="Install an App&#x0a;Package" TextAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock x:Name="HomeInfo" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,22,0,0" TextAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="Unofficial project. Not affiliated with Microsoft or Xbox." Style="{StaticResource MutedText}"
+                                   FontSize="11" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="16,0,0,12"/>
+                    </Grid>
+                </TabItem>
+                <TabItem x:Name="ConsoleTab">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" Margin="0,1,6,0"/>
+                            <TextBlock x:Name="ConsoleTabTitle" Text="Console" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="Black" x:Name="ScreenHost" Focusable="True" FocusVisualStyle="{x:Null}"
+                          PreviewKeyDown="Screen_KeyDown" PreviewKeyUp="Screen_KeyUp" LostKeyboardFocus="Screen_LostFocus"
+                          MouseDown="Screen_MouseDown" SizeChanged="Screen_SizeChanged">
+                        <Image x:Name="Screen" Stretch="Uniform" RenderOptions.BitmapScalingMode="Linear"/>
+                        <Border x:Name="ScreenOverlay" Background="#CC1B1D21" Padding="22,16" CornerRadius="4"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock x:Name="ScreenOverlayText" Text="Not connected" TextAlignment="Center"/>
+                        </Border>
+                        <Border x:Name="FocusHint" Background="#B0141619" Padding="10,4" CornerRadius="3" Margin="0,0,0,10"
+                                HorizontalAlignment="Center" VerticalAlignment="Bottom" Visibility="Collapsed">
+                            <TextBlock Text="Click the screen to send keyboard input" Style="{StaticResource MutedText}"/>
+                        </Border>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </DockPanel>
+</Window>
