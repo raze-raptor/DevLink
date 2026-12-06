@@ -1,0 +1,54 @@
+﻿name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Check tag matches version
+        shell: pwsh
+        run: |
+          [xml]$p = Get-Content Directory.Build.props
+          $v = $p.Project.PropertyGroup.Version
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match version $v" }
+      - name: Build, test and package
+        shell: pwsh
+        run: ./build.ps1
+      - name: Smoke test packaged app
+        shell: pwsh
+        run: |
+          $p = Start-Process artifacts/DevLink/DevLink.exe -PassThru
+          Start-Sleep 8
+          if ($p.HasExited) { throw "DevLink.exe exited during startup (code $($p.ExitCode))" }
+          # Type into the search box: catches globalization/text-input crashes.
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+          $p.Refresh()
+          $root = [Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+          $cond = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::ControlTypeProperty), ([Windows.Automation.ControlType]::Edit)
+          $root.FindFirst([Windows.Automation.TreeScope]::Descendants, $cond).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('smoke test')
+          Start-Sleep 2
+          if ($p.HasExited) { throw "DevLink.exe crashed on text input" }
+          Stop-Process $p
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $extra = @(); if ($tag -match '^v0\.' -or $tag -match '-') { $extra += '--prerelease' }
+          $notes = "See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/$tag/CHANGELOG.md).`n`n" +
+                   "**Downloads:** the ``setup.exe`` installer (Start Menu, optional desktop shortcut, no admin needed) or the portable ``.zip``. " +
+                   "Check files against ``SHA256SUMS.txt``. Builds are not code-signed yet, so Windows SmartScreen may warn; choose **More info → Run anyway** after checking the checksum."
+          gh release create $tag artifacts/*.exe artifacts/*.zip artifacts/SHA256SUMS.txt --title "DevLink $($tag.TrimStart('v'))" --notes $notes @extra
